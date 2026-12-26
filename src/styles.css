@@ -13,7 +13,6 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Modern Web Guidance: modal dialog scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -25,7 +24,6 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* Defer validation styling until user interaction */
 input:user-invalid,
 textarea:user-invalid,
 select:user-invalid {
