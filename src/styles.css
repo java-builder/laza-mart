@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --color-laz-navy: #0f146d;
+  --color-laz-orange: #f57224;
+  --color-laz-orange-dark: #d95b12;
+  --color-laz-pink: #f31260;
+  --color-laz-bg: #eff0f5;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Modern Web Guidance: modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(15 20 109 / 0.45);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Defer validation styling until user interaction */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: #dc2626;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}

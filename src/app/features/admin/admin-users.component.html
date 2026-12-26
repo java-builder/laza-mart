@@ -1,0 +1,201 @@
+<main class="p-6">
+  <div class="mb-6 flex flex-col gap-4 rounded-xl bg-gradient-to-r from-[#0f146d] to-[#252c9e] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <span class="rounded bg-[#f57224] px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase">
+        User Directory
+      </span>
+      <h1 id="admin-users-heading" class="mt-2 text-2xl font-extrabold">
+        Quản Lý Người Dùng &amp; Phân Vai Trò
+      </h1>
+      <p class="mt-1 text-sm text-white/80">
+        Xem danh sách tài khoản và gán vai trò (USER, STAFF, ADMIN) cho từng người dùng.
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="h-64 animate-pulse rounded-xl bg-white shadow-xs"></div>
+  } @else if (users().length === 0) {
+    <div class="rounded-xl bg-white p-14 text-center shadow-xs ring-1 ring-slate-200/70">
+      <p class="text-base font-semibold text-slate-700">Chưa có người dùng nào.</p>
+    </div>
+  } @else {
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="admin-users-heading"
+      class="table-wrapper rounded-xl bg-white shadow-xs ring-1 ring-slate-200/70"
+    >
+      <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+        <thead class="sticky top-0 z-10 bg-slate-50 text-xs font-bold uppercase tracking-wide text-[#0f146d]">
+          <tr>
+            <th class="border-b border-slate-200 px-5 py-3.5">Người dùng</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Email</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Vai trò (Roles)</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Trạng thái</th>
+            <th class="border-b border-slate-200 px-5 py-3.5 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (user of users(); track user.id) {
+            <tr class="hover:bg-slate-50/80">
+              <th class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900">
+                {{ user.displayName }}
+              </th>
+              <td class="whitespace-nowrap px-5 py-4 text-slate-600">
+                {{ user.email }}
+              </td>
+              <td class="px-5 py-4">
+                <div class="flex flex-wrap gap-1.5">
+                  @for (role of user.roles ?? []; track role) {
+                    <span
+                      class="rounded-md px-2 py-0.5 text-[11px] font-bold"
+                      [class.bg-[#0f146d]]="role === 'ADMIN'"
+                      [class.text-white]="role === 'ADMIN'"
+                      [class.bg-[#f57224]/15]="role === 'STAFF'"
+                      [class.text-[#f57224]]="role === 'STAFF'"
+                      [class.bg-slate-100]="role !== 'ADMIN' && role !== 'STAFF'"
+                      [class.text-slate-700]="role !== 'ADMIN' && role !== 'STAFF'"
+                    >
+                      {{ role }}
+                    </span>
+                  }
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4">
+                <span
+                  class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold"
+                  [class.bg-emerald-50]="user.status === 'ACTIVE'"
+                  [class.text-emerald-700]="user.status === 'ACTIVE'"
+                  [class.bg-amber-50]="user.status === 'INACTIVE'"
+                  [class.text-amber-700]="user.status === 'INACTIVE'"
+                  [class.bg-rose-50]="user.status === 'DELETED'"
+                  [class.text-rose-700]="user.status === 'DELETED'"
+                >
+                  {{ user.status || 'ACTIVE' }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="openAssignRoleDialog(user)"
+                    class="rounded-lg bg-[#f57224]/10 px-3 py-1.5 text-xs font-bold text-[#f57224] transition hover:bg-[#f57224]/20"
+                  >
+                    Gán Role
+                  </button>
+                  @if (user.status !== 'DELETED') {
+                    <button
+                      type="button"
+                      (click)="deleteUser(user)"
+                      class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      Xóa
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (pageInfo() && pageInfo()!.totalPages > 1) {
+      <nav aria-label="Phân trang người dùng" class="mt-5 flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-xs ring-1 ring-slate-200/70">
+        <p class="text-sm text-slate-600">
+          Trang <strong>{{ pageInfo()!.currentPage }}</strong> /
+          <strong>{{ pageInfo()!.totalPages }}</strong> ({{ pageInfo()!.totalElements }} tài khoản)
+        </p>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            [disabled]="pageInfo()!.currentPage <= 1"
+            (click)="loadUsers(pageInfo()!.currentPage - 1)"
+            class="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 disabled:opacity-40"
+          >
+            Trước
+          </button>
+          <button
+            type="button"
+            [disabled]="pageInfo()!.currentPage >= pageInfo()!.totalPages"
+            (click)="loadUsers(pageInfo()!.currentPage + 1)"
+            class="rounded-lg bg-[#0f146d] px-3.5 py-1.5 text-sm font-medium text-white disabled:opacity-40"
+          >
+            Sau
+          </button>
+        </div>
+      </nav>
+    }
+  }
+</main>
+
+<!-- Native Modal Dialog: Assign Roles to User -->
+<dialog
+  #assignRoleDialog
+  closedby="any"
+  aria-labelledby="assign-role-title"
+  class="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  @if (selectedUser(); as user) {
+    <form (ngSubmit)="submitAssignRoles()" class="p-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div>
+          <h1 id="assign-role-title" class="text-lg font-bold text-[#0f146d]">
+            Gán Role cho {{ user.displayName }}
+          </h1>
+          <p class="text-xs text-slate-500">{{ user.email }}</p>
+        </div>
+        <button
+          type="button"
+          (click)="assignRoleDialog.close()"
+          aria-label="Đóng"
+          class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        @for (role of availableRoles(); track role.id) {
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition hover:bg-orange-50/40"
+            [class.border-[#f57224]]="selectedRoleNames().has(role.name)"
+            [class.bg-orange-50/30]="selectedRoleNames().has(role.name)"
+            [class.border-slate-200]="!selectedRoleNames().has(role.name)"
+          >
+            <input
+              type="checkbox"
+              [checked]="selectedRoleNames().has(role.name)"
+              (change)="toggleRole(role.name)"
+              class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#f57224]"
+            />
+            <span>
+              <span class="block text-sm font-bold text-[#0f146d]">{{ role.name }}</span>
+              <span class="block text-xs text-slate-500">
+                {{ role.description || 'Vai trò hệ thống' }}
+              </span>
+            </span>
+          </label>
+        }
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          (click)="assignRoleDialog.close()"
+          class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+        >
+          Hủy
+        </button>
+        <button
+          type="submit"
+          [disabled]="saving() || selectedRoleNames().size === 0"
+          class="rounded-lg bg-[#f57224] px-5 py-2 text-sm font-bold text-white hover:bg-[#d95b12] disabled:opacity-50"
+        >
+          {{ saving() ? 'Đang lưu...' : 'Lưu vai trò' }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

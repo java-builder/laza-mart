@@ -1,0 +1,35 @@
+<div
+  aria-live="polite"
+  class="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2"
+>
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-sm shadow-lg"
+    >
+      <div class="flex items-center gap-2.5">
+        <span
+          class="h-2 w-2 shrink-0 rounded-full"
+          [class.bg-emerald-500]="toast.type === 'success'"
+          [class.bg-rose-600]="toast.type === 'error'"
+          [class.bg-[#0f146d]]="toast.type === 'info'"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="font-medium"
+          [class.text-slate-800]="toast.type !== 'error'"
+          [class.text-rose-600]="toast.type === 'error'"
+        >
+          {{ toast.text }}
+        </span>
+      </div>
+      <button
+        type="button"
+        (click)="toastService.dismiss(toast.id)"
+        aria-label="Đóng thông báo"
+        class="shrink-0 rounded p-0.5 text-slate-400 hover:text-slate-700"
+      >
+        ✕
+      </button>
+    </div>
+  }
+</div>

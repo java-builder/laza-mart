@@ -1,0 +1,356 @@
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <!-- Admin Header Banner -->
+  <div
+    class="mb-6 flex flex-col gap-4 rounded-xl bg-gradient-to-r from-[#0f146d] to-[#252c9e] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <span class="rounded bg-[#f57224] px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase">
+        Security Center
+      </span>
+      <h1 class="mt-2 text-2xl font-extrabold">Quản Lý Phân Quyền RBAC</h1>
+      <p class="mt-1 text-sm text-white/80">
+        Quản lý vai trò (Roles), mã quyền hạn (Permission Codes) và gán quyền động.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="openCreatePermissionDialog()"
+        class="rounded-lg bg-white/15 px-3.5 py-2 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/25"
+      >
+        + Tạo Permission
+      </button>
+      <button
+        type="button"
+        (click)="openCreateRoleDialog()"
+        class="rounded-lg bg-[#f57224] px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-[#d95b12]"
+      >
+        + Tạo Role
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div role="tablist" class="mb-6 flex gap-2 rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-slate-200/70">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'roles'"
+      (click)="activeTab.set('roles')"
+      class="flex-1 rounded-lg px-4 py-2 text-sm font-bold transition"
+      [class.bg-[#0f146d]]="activeTab() === 'roles'"
+      [class.text-white]="activeTab() === 'roles'"
+      [class.text-slate-600]="activeTab() !== 'roles'"
+      [class.hover:bg-slate-50]="activeTab() !== 'roles'"
+    >
+      Vai trò — Roles ({{ roles().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'permissions'"
+      (click)="activeTab.set('permissions')"
+      class="flex-1 rounded-lg px-4 py-2 text-sm font-bold transition"
+      [class.bg-[#0f146d]]="activeTab() === 'permissions'"
+      [class.text-white]="activeTab() === 'permissions'"
+      [class.text-slate-600]="activeTab() !== 'permissions'"
+      [class.hover:bg-slate-50]="activeTab() !== 'permissions'"
+    >
+      Quyền hạn — Permissions ({{ permissions().length }})
+    </button>
+  </div>
+
+  @if (activeTab() === 'roles') {
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      @for (role of roles(); track role.id) {
+        <div class="flex flex-col justify-between rounded-xl bg-white p-6 shadow-xs ring-1 ring-slate-200/70">
+          <div>
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-[#0f146d]">{{ role.name }}</h2>
+              <button
+                type="button"
+                (click)="openAssignDialog(role)"
+                class="rounded-lg bg-[#f57224]/10 px-3 py-1 text-xs font-bold text-[#f57224] transition hover:bg-[#f57224]/20"
+              >
+                + Gán quyền
+              </button>
+            </div>
+            <p class="mt-1 text-sm text-slate-600">
+              {{ role.description || 'Chưa có mô tả' }}
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              @if (role.permissions.length === 0) {
+                <span class="text-xs italic text-slate-400">Chưa gán quyền nào</span>
+              } @else {
+                @for (code of role.permissions; track code) {
+                  <span
+                    class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0f146d] ring-1 ring-inset ring-slate-200"
+                  >
+                    {{ code }}
+                  </span>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div
+      tabindex="0"
+      role="region"
+      aria-label="Danh sách permissions"
+      class="table-wrapper rounded-xl bg-white shadow-xs ring-1 ring-slate-200/70"
+    >
+      <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+        <thead class="sticky top-0 z-10 bg-slate-50 text-xs font-bold uppercase tracking-wide text-[#0f146d]">
+          <tr>
+            <th class="border-b border-slate-200 px-5 py-3.5">Permission Code</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Mô tả</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (perm of permissions(); track perm.id) {
+            <tr class="hover:bg-orange-50/30">
+              <th class="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-[#f57224]">
+                {{ perm.code }}
+              </th>
+              <td class="px-5 py-3.5 text-slate-600">
+                {{ perm.description || '—' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
+
+<!-- Dialog: Create Role -->
+<dialog
+  #createRoleDialog
+  closedby="any"
+  aria-labelledby="create-role-title"
+  class="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <form (ngSubmit)="createRole()" class="p-6">
+    <h1 id="create-role-title" class="text-lg font-bold text-[#0f146d]">Tạo Role mới</h1>
+    <div class="mt-4 space-y-4">
+      <div>
+        <label for="role-name" class="block text-sm font-medium text-slate-700">Tên Role</label>
+        <input
+          id="role-name"
+          name="roleName"
+          type="text"
+          required
+          [(ngModel)]="newRoleName"
+          placeholder="MANAGER"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+      <div>
+        <label for="role-desc" class="block text-sm font-medium text-slate-700">Mô tả</label>
+        <input
+          id="role-desc"
+          name="roleDesc"
+          type="text"
+          [(ngModel)]="newRoleDesc"
+          placeholder="Quản lý cửa hàng"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        (click)="createRoleDialog.close()"
+        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        class="rounded-lg bg-[#f57224] px-4 py-2 text-sm font-bold text-white hover:bg-[#d95b12]"
+      >
+        Tạo mới
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Create Permission -->
+<dialog
+  #createPermDialog
+  closedby="any"
+  aria-labelledby="create-perm-title"
+  class="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <form (ngSubmit)="createPermission()" class="p-6">
+    <h1 id="create-perm-title" class="text-lg font-bold text-[#0f146d]">Tạo Permission mới</h1>
+    <div class="mt-4 space-y-4">
+      <div>
+        <label for="perm-code" class="block text-sm font-medium text-slate-700">Mã Code</label>
+        <input
+          id="perm-code"
+          name="permCode"
+          type="text"
+          required
+          [(ngModel)]="newPermCode"
+          placeholder="REPORT:EXPORT"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+      <div>
+        <label for="perm-desc" class="block text-sm font-medium text-slate-700">Mô tả</label>
+        <input
+          id="perm-desc"
+          name="permDesc"
+          type="text"
+          [(ngModel)]="newPermDesc"
+          placeholder="Xuất báo cáo doanh thu"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+      <div>
+        <span class="block text-sm font-medium text-slate-700">Gán ngay cho Role (tùy chọn)</span>
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (role of roles(); track role.id) {
+            <label
+              class="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+              [class.border-[#f57224]]="newPermRoleIds().has(role.id)"
+              [class.bg-orange-50]="newPermRoleIds().has(role.id)"
+              [class.text-[#0f146d]]="newPermRoleIds().has(role.id)"
+              [class.border-slate-200]="!newPermRoleIds().has(role.id)"
+              [class.text-slate-600]="!newPermRoleIds().has(role.id)"
+            >
+              <input
+                type="checkbox"
+                [checked]="newPermRoleIds().has(role.id)"
+                (change)="toggleNewPermRole(role.id)"
+                class="h-3.5 w-3.5 rounded accent-[#f57224]"
+              />
+              <span>{{ role.name }}</span>
+            </label>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        (click)="createPermDialog.close()"
+        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        class="rounded-lg bg-[#f57224] px-4 py-2 text-sm font-bold text-white hover:bg-[#d95b12]"
+      >
+        Tạo mới
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Assign Permissions to Role -->
+<dialog
+  #assignDialog
+  closedby="any"
+  aria-labelledby="assign-perm-title"
+  class="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  @if (targetRole(); as role) {
+    <form (ngSubmit)="submitAssignPermissions()" class="p-6">
+      <div class="flex items-center justify-between">
+        <h1 id="assign-perm-title" class="text-lg font-bold text-[#0f146d]">
+          Gán quyền cho {{ role.name }}
+        </h1>
+        <button
+          type="button"
+          (click)="assignDialog.close()"
+          aria-label="Đóng"
+          class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4">
+        <label for="assign-perm-search" class="sr-only">Tìm kiếm quyền</label>
+        <input
+          id="assign-perm-search"
+          name="assignPermSearch"
+          type="search"
+          [ngModel]="assignSearch()"
+          (ngModelChange)="assignSearch.set($event)"
+          placeholder="Tìm theo mã code hoặc mô tả (vd: ORDER, PRODUCT)..."
+          class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+
+      <div class="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
+        @if (filteredAssignPermissions().length === 0) {
+          <p class="py-6 text-center text-xs text-slate-400">Không tìm thấy quyền phù hợp.</p>
+        } @else {
+          @for (perm of filteredAssignPermissions(); track perm.id) {
+            @let alreadyAssigned = role.permissions.includes(perm.code);
+            <label
+              class="flex items-start gap-3 rounded-lg border p-2.5 transition"
+              [class.cursor-pointer]="!alreadyAssigned"
+              [class.hover:bg-orange-50/40]="!alreadyAssigned"
+              [class.border-slate-200]="!alreadyAssigned"
+              [class.cursor-not-allowed]="alreadyAssigned"
+              [class.border-slate-100]="alreadyAssigned"
+              [class.bg-slate-50]="alreadyAssigned"
+              [class.opacity-60]="alreadyAssigned"
+            >
+              <input
+                type="checkbox"
+                [disabled]="alreadyAssigned"
+                [checked]="alreadyAssigned || selectedPermCodes().has(perm.code)"
+                (change)="togglePermCode(perm.code)"
+                class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#f57224]"
+              />
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-bold text-slate-900">{{ perm.code }}</span>
+                  @if (alreadyAssigned) {
+                    <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      Đã có
+                    </span>
+                  }
+                </span>
+                <span class="block text-xs text-slate-500">{{ perm.description }}</span>
+              </span>
+            </label>
+          }
+        }
+      </div>
+
+      <div class="mt-6 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500">
+          Đã chọn: <strong class="text-[#0f146d]">{{ selectedPermCodes().size }}</strong> quyền mới
+        </span>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            (click)="assignDialog.close()"
+            class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="selectedPermCodes().size === 0"
+            class="rounded-lg bg-[#f57224] px-4 py-2 text-sm font-bold text-white hover:bg-[#d95b12] disabled:opacity-50"
+          >
+            Lưu phân quyền
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</dialog>

@@ -1,0 +1,320 @@
+<main class="p-6">
+  <!-- Header -->
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 id="admin-products-heading" class="text-2xl font-extrabold text-[#0f146d]">
+        Quản Lý Sản Phẩm &amp; Tồn Kho
+      </h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Theo dõi số lượng tồn kho, cập nhật giá bán và phân loại danh mục sản phẩm.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="openCategoryDialog()"
+        class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+      >
+        + Danh mục
+      </button>
+      <button
+        type="button"
+        (click)="openProductDialog()"
+        class="rounded-lg bg-[#f57224] px-4 py-2 text-sm font-bold text-white shadow-xs hover:bg-[#d95b12]"
+      >
+        + Thêm sản phẩm
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <form
+    (ngSubmit)="applyFilters()"
+    class="mb-5 grid grid-cols-1 gap-3 rounded-xl bg-white p-4 shadow-xs ring-1 ring-slate-200/70 sm:grid-cols-2 lg:grid-cols-6"
+  >
+    <input
+      name="keyword"
+      type="search"
+      [(ngModel)]="filterKeyword"
+      placeholder="Tìm theo tên hoặc SKU..."
+      class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none lg:col-span-2"
+    />
+
+    <select
+      name="categoryId"
+      [(ngModel)]="filterCategoryId"
+      (change)="applyFilters()"
+      class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+    >
+      <option value="">Tất cả danh mục</option>
+      @for (cat of categories(); track cat.id) {
+        <option [value]="cat.id">{{ cat.name }}</option>
+      }
+    </select>
+
+    <select
+      name="status"
+      [(ngModel)]="filterStatus"
+      (change)="applyFilters()"
+      class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+    >
+      <option value="">Tất cả trạng thái</option>
+      <option value="ACTIVE">ACTIVE</option>
+      <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
+      <option value="INACTIVE">INACTIVE</option>
+    </select>
+
+    <div class="flex gap-2 lg:col-span-2">
+      <button
+        type="submit"
+        class="flex-1 rounded-lg bg-[#0f146d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#19208c]"
+      >
+        Tìm kiếm
+      </button>
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+      >
+        Đặt lại
+      </button>
+    </div>
+  </form>
+
+  <!-- Management Table -->
+  @if (loading()) {
+    <div class="h-64 animate-pulse rounded-xl bg-white shadow-xs"></div>
+  } @else if (products().length === 0) {
+    <div class="rounded-xl bg-white p-14 text-center shadow-xs ring-1 ring-slate-200/70">
+      <p class="text-base font-semibold text-slate-700">Chưa có sản phẩm nào.</p>
+    </div>
+  } @else {
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="admin-products-heading"
+      class="table-wrapper rounded-xl bg-white shadow-xs ring-1 ring-slate-200/70"
+    >
+      <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+        <thead class="sticky top-0 z-10 bg-slate-50 text-xs font-bold uppercase tracking-wide text-[#0f146d]">
+          <tr>
+            <th class="border-b border-slate-200 px-5 py-3.5">SKU</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Sản phẩm</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Danh mục</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Giá bán</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Tồn kho</th>
+            <th class="border-b border-slate-200 px-5 py-3.5">Trạng thái</th>
+            <th class="border-b border-slate-200 px-5 py-3.5 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (product of products(); track product.id) {
+            <tr class="hover:bg-slate-50/80">
+              <th class="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-[#0f146d]">
+                {{ product.sku }}
+              </th>
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  @if (product.thumbnail) {
+                    <img
+                      [src]="product.thumbnail"
+                      [alt]="product.name"
+                      loading="lazy"
+                      class="h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover"
+                    />
+                  } @else {
+                    <div
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-400"
+                    >
+                      IMG
+                    </div>
+                  }
+                  <div class="min-w-0">
+                    <p class="font-semibold text-slate-900">{{ product.name }}</p>
+                    <p class="max-w-xs truncate text-xs text-slate-500">{{ product.description || '—' }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">
+                {{ product.categoryName || '—' }}
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 font-bold text-[#f57224]">
+                {{ product.price | currency: 'USD' }}
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5">
+                <span
+                  class="font-bold"
+                  [class.text-rose-600]="product.stockQuantity <= 5"
+                  [class.text-slate-800]="product.stockQuantity > 5"
+                >
+                  {{ product.stockQuantity }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5">
+                <span
+                  class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold"
+                  [class.bg-emerald-50]="product.status === 'ACTIVE'"
+                  [class.text-emerald-700]="product.status === 'ACTIVE'"
+                  [class.bg-amber-50]="product.status === 'OUT_OF_STOCK'"
+                  [class.text-amber-700]="product.status === 'OUT_OF_STOCK'"
+                  [class.bg-slate-100]="product.status === 'INACTIVE'"
+                  [class.text-slate-600]="product.status === 'INACTIVE'"
+                >
+                  {{ product.status }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="openProductDialog(product)"
+                    class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Sửa
+                  </button>
+                  @if (auth.isAdmin()) {
+                    <button
+                      type="button"
+                      (click)="deleteProduct(product)"
+                      class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      Xóa
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (pageInfo() && pageInfo()!.totalPages > 1) {
+      <nav aria-label="Phân trang" class="mt-5 flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-xs ring-1 ring-slate-200/70">
+        <p class="text-sm text-slate-600">
+          Trang <strong>{{ pageInfo()!.currentPage }}</strong> /
+          <strong>{{ pageInfo()!.totalPages }}</strong> ({{ pageInfo()!.totalElements }} sản phẩm)
+        </p>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            [disabled]="pageInfo()!.currentPage <= 1"
+            (click)="loadProducts(pageInfo()!.currentPage - 1)"
+            class="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 disabled:opacity-40"
+          >
+            Trước
+          </button>
+          <button
+            type="button"
+            [disabled]="pageInfo()!.currentPage >= pageInfo()!.totalPages"
+            (click)="loadProducts(pageInfo()!.currentPage + 1)"
+            class="rounded-lg bg-[#0f146d] px-3.5 py-1.5 text-sm font-medium text-white disabled:opacity-40"
+          >
+            Sau
+          </button>
+        </div>
+      </nav>
+    }
+  }
+</main>
+
+<!-- Dialog: Create / Edit Product -->
+<dialog
+  #productDialog
+  closedby="any"
+  aria-labelledby="admin-prod-dialog-title"
+  class="m-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <form (ngSubmit)="saveProduct()" class="p-6">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+      <h1 id="admin-prod-dialog-title" class="text-lg font-bold text-[#0f146d]">
+        {{ editingProduct() ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm mới' }}
+      </h1>
+      <button type="button" (click)="productDialog.close()" aria-label="Đóng" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100">✕</button>
+    </div>
+
+    <div class="mt-5 space-y-4">
+      @if (!editingProduct()) {
+        <div>
+          <label for="adm-sku" class="block text-sm font-medium text-slate-700">Mã SKU</label>
+          <input id="adm-sku" name="sku" type="text" required [(ngModel)]="formSku" placeholder="SP-001" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+        </div>
+      }
+      <div>
+        <label for="adm-name" class="block text-sm font-medium text-slate-700">Tên sản phẩm</label>
+        <input id="adm-name" name="name" type="text" required [(ngModel)]="formName" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+      </div>
+      <div>
+        <label for="adm-cat" class="block text-sm font-medium text-slate-700">Danh mục</label>
+        <select id="adm-cat" name="categoryId" [(ngModel)]="formCategoryId" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none">
+          <option value="">Chưa phân loại</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="adm-desc" class="block text-sm font-medium text-slate-700">Mô tả</label>
+        <textarea id="adm-desc" name="description" rows="2" [(ngModel)]="formDescription" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"></textarea>
+      </div>
+      <div>
+        <label for="adm-thumb" class="block text-sm font-medium text-slate-700">URL ảnh thumbnail</label>
+        <input id="adm-thumb" name="thumbnail" type="url" [(ngModel)]="formThumbnail" placeholder="https://images.unsplash.com/..." class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="adm-price" class="block text-sm font-medium text-slate-700">Giá bán (USD)</label>
+          <input id="adm-price" name="price" type="number" step="0.01" min="0.01" required [(ngModel)]="formPrice" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+        </div>
+        <div>
+          <label for="adm-stock" class="block text-sm font-medium text-slate-700">Tồn kho</label>
+          <input id="adm-stock" name="stockQuantity" type="number" min="0" required [(ngModel)]="formStock" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+        </div>
+      </div>
+      @if (editingProduct()) {
+        <div>
+          <label for="adm-status" class="block text-sm font-medium text-slate-700">Trạng thái</label>
+          <select id="adm-status" name="status" [(ngModel)]="formStatus" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+        </div>
+      }
+    </div>
+
+    <div class="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <button type="button" (click)="productDialog.close()" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Hủy</button>
+      <button type="submit" [disabled]="saving()" class="rounded-lg bg-[#f57224] px-5 py-2 text-sm font-bold text-white hover:bg-[#d95b12] disabled:opacity-50">
+        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Create Category -->
+<dialog
+  #categoryDialog
+  closedby="any"
+  aria-labelledby="admin-cat-dialog-title"
+  class="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <form (ngSubmit)="saveCategory()" class="p-6">
+    <h1 id="admin-cat-dialog-title" class="text-lg font-bold text-[#0f146d]">Thêm danh mục mới</h1>
+    <div class="mt-4 space-y-4">
+      <div>
+        <label for="adm-cat-name" class="block text-sm font-medium text-slate-700">Tên danh mục</label>
+        <input id="adm-cat-name" name="catName" type="text" required [(ngModel)]="catName" placeholder="Điện tử & Công nghệ" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+      </div>
+      <div>
+        <label for="adm-cat-desc" class="block text-sm font-medium text-slate-700">Mô tả</label>
+        <input id="adm-cat-desc" name="catDesc" type="text" [(ngModel)]="catDesc" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none" />
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" (click)="categoryDialog.close()" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Hủy</button>
+      <button type="submit" class="rounded-lg bg-[#f57224] px-5 py-2 text-sm font-bold text-white hover:bg-[#d95b12]">Tạo danh mục</button>
+    </div>
+  </form>
+</dialog>

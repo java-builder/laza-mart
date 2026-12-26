@@ -1,0 +1,735 @@
+<main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+  <!-- Lazada Top Hero Section: Category Sidebar + Promo Banner -->
+  <section class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <!-- Category Sidebar -->
+    <aside class="rounded-xl bg-white p-3 shadow-xs ring-1 ring-slate-200/70 lg:col-span-3">
+      <div class="mb-2 flex items-center justify-between px-2 py-1">
+        <h2 class="text-xs font-bold tracking-wider text-[#0f146d] uppercase">
+          Danh mục sản phẩm
+        </h2>
+        @if (auth.isStaffOrAdmin()) {
+          <button
+            type="button"
+            (click)="openCategoryDialog()"
+            class="text-xs font-semibold text-[#f57224] hover:underline"
+          >
+            + Thêm
+          </button>
+        }
+      </div>
+
+      <ul class="space-y-0.5 text-sm">
+        <li>
+          <button
+            type="button"
+            (click)="selectCategory('')"
+            class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium transition"
+            [class.bg-[#f57224]/10]="filterCategoryId === ''"
+            [class.text-[#f57224]]="filterCategoryId === ''"
+            [class.text-slate-700]="filterCategoryId !== ''"
+            [class.hover:bg-slate-50]="filterCategoryId !== ''"
+          >
+            <span>Tất cả sản phẩm</span>
+            <span class="text-xs opacity-60">›</span>
+          </button>
+        </li>
+
+        @for (cat of categories(); track cat.id) {
+          <li>
+            <button
+              type="button"
+              (click)="selectCategory(cat.id)"
+              class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium transition"
+              [class.bg-[#f57224]/10]="filterCategoryId === cat.id"
+              [class.text-[#f57224]]="filterCategoryId === cat.id"
+              [class.text-slate-700]="filterCategoryId !== cat.id"
+              [class.hover:bg-slate-50]="filterCategoryId !== cat.id"
+            >
+              <span class="truncate">{{ cat.name }}</span>
+              <span class="text-xs opacity-60">›</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <!-- Hero Promo Banner -->
+    <div
+      class="relative flex flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-r from-[#0f146d] via-[#2b1068] to-[#f31260] p-6 text-white shadow-sm sm:p-8 lg:col-span-9"
+    >
+      <div
+        class="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#f57224]/30 blur-3xl"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-pink-500/25 blur-3xl"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative z-10 max-w-xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-[#f57224] px-3 py-1 text-xs font-bold tracking-wide uppercase shadow-xs">
+            FLASH SALE HÔM NAY
+          </span>
+          <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 backdrop-blur-xs">
+            FREESHIP MAX 0Đ
+          </span>
+        </div>
+
+        <h1 class="mt-4 text-2xl font-extrabold leading-tight sm:text-4xl">
+          Siêu Hội Công Nghệ &amp; Tiện Ích<br />
+          <span class="text-amber-300">Giảm Sốc Đến 50%</span>
+        </h1>
+
+        <p class="mt-2.5 text-sm text-white/85 sm:text-base">
+          Hàng nghìn sản phẩm chính hãng, cập nhật tồn kho trực tiếp, giao nhanh trong 2 giờ.
+        </p>
+      </div>
+
+      <!-- Trust Strip inside Hero -->
+      <div class="relative z-10 mt-6 grid grid-cols-2 gap-2.5 pt-4 sm:grid-cols-4">
+        <div class="rounded-lg bg-white/10 px-3 py-2 text-xs backdrop-blur-xs">
+          <p class="font-bold text-amber-300">LazMall 100%</p>
+          <p class="text-white/80">Chính hãng</p>
+        </div>
+        <div class="rounded-lg bg-white/10 px-3 py-2 text-xs backdrop-blur-xs">
+          <p class="font-bold text-amber-300">Giao 2H</p>
+          <p class="text-white/80">Siêu tốc nội thành</p>
+        </div>
+        <div class="rounded-lg bg-white/10 px-3 py-2 text-xs backdrop-blur-xs">
+          <p class="font-bold text-amber-300">Đổi trả 15 ngày</p>
+          <p class="text-white/80">Hoàn tiền dễ dàng</p>
+        </div>
+        <div class="rounded-lg bg-white/10 px-3 py-2 text-xs backdrop-blur-xs">
+          <p class="font-bold text-amber-300">Thanh toán</p>
+          <p class="text-white/80">An toàn &amp; bảo mật</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Seller Action Bar -->
+  <section class="mb-5 rounded-xl bg-white p-4 shadow-xs ring-1 ring-slate-200/70">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <form (ngSubmit)="applyFilters()" class="flex flex-wrap items-center gap-2.5">
+        <span class="text-xs font-bold tracking-wide text-slate-500 uppercase">Bộ lọc:</span>
+
+        <input
+          name="keyword"
+          type="search"
+          [(ngModel)]="filterKeyword"
+          placeholder="Tên SP / SKU..."
+          aria-label="Lọc theo tên hoặc SKU"
+          class="w-44 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:border-[#f57224] focus:bg-white focus:outline-none"
+        />
+
+        <select
+          name="status"
+          [(ngModel)]="filterStatus"
+          (change)="applyFilters()"
+          aria-label="Lọc theo trạng thái"
+          class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:border-[#f57224] focus:bg-white focus:outline-none"
+        >
+          <option value="">Tất cả trạng thái</option>
+          <option value="ACTIVE">Còn hàng</option>
+          <option value="OUT_OF_STOCK">Hết hàng</option>
+        </select>
+
+        <input
+          name="minPrice"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="filterMinPrice"
+          placeholder="Giá từ ($)"
+          aria-label="Giá tối thiểu"
+          class="w-28 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:border-[#f57224] focus:bg-white focus:outline-none"
+        />
+        <span class="text-slate-400">–</span>
+        <input
+          name="maxPrice"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="filterMaxPrice"
+          placeholder="Đến ($)"
+          aria-label="Giá tối đa"
+          class="w-28 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:border-[#f57224] focus:bg-white focus:outline-none"
+        />
+
+        <button
+          type="submit"
+          class="rounded-lg bg-[#0f146d] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#19208c]"
+        >
+          Áp dụng
+        </button>
+
+        <button
+          type="button"
+          (click)="resetFilters()"
+          class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+        >
+          Xóa lọc
+        </button>
+      </form>
+
+      <div class="flex flex-wrap items-center gap-2">
+        @if (cart.totalCount() > 0) {
+          <button
+            type="button"
+            (click)="openCartDialog()"
+            class="rounded-lg bg-[#f57224]/10 px-3.5 py-1.5 text-sm font-bold text-[#f57224] ring-1 ring-[#f57224]/30 transition hover:bg-[#f57224]/20"
+          >
+            Giỏ hàng ({{ cart.totalCount() }})
+          </button>
+        }
+
+        @if (auth.isStaffOrAdmin()) {
+          <button
+            type="button"
+            (click)="openProductDialog()"
+            class="rounded-lg bg-[#f57224] px-4 py-1.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#d95b12]"
+          >
+            + Thêm sản phẩm
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Heading -->
+  <div class="mb-4 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="h-5 w-1.5 rounded-full bg-[#f57224]" aria-hidden="true"></span>
+      <h2 class="text-lg font-bold text-[#0f146d]">Gợi Ý Hôm Nay</h2>
+    </div>
+    @if (pageInfo()) {
+      <span class="text-xs font-medium text-slate-500">
+        Hiển thị {{ products().length }} / {{ pageInfo()!.totalElements }} sản phẩm
+      </span>
+    }
+  </div>
+
+  <!-- Product Grid -->
+  @if (loading()) {
+    <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
+      @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+        <div class="h-80 animate-pulse rounded-xl bg-white p-4 shadow-xs"></div>
+      }
+    </div>
+  } @else if (products().length === 0) {
+    <div class="rounded-xl bg-white p-14 text-center shadow-xs ring-1 ring-slate-200/70">
+      <p class="text-base font-semibold text-slate-700">Không tìm thấy sản phẩm phù hợp.</p>
+      <p class="mt-1 text-sm text-slate-500">
+        Hãy thử thay đổi bộ lọc hoặc thêm sản phẩm mới.
+      </p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      @for (product of products(); track product.id) {
+        <article
+          class="group flex flex-col overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-slate-200/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-[#f57224]/40"
+        >
+          <!-- Visual Product Thumbnail Area -->
+          <a
+            [routerLink]="['/products', product.id]"
+            class="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br"
+            [class]="cardGradient(product.sku)"
+          >
+            @if (product.thumbnail) {
+              <img
+                [src]="product.thumbnail"
+                [alt]="product.name"
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              />
+            } @else {
+              <div
+                class="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/85 text-[#0f146d] shadow-sm transition duration-200 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <svg class="h-10 w-10 text-[#f57224]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"
+                  />
+                </svg>
+              </div>
+            }
+
+            <span
+              class="absolute top-2.5 left-2.5 z-10 rounded bg-[#f31260] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white uppercase shadow-xs"
+            >
+              Mall
+            </span>
+
+            @if (product.status === 'ACTIVE' && product.stockQuantity > 0) {
+              <span
+                class="absolute top-2.5 right-2.5 z-10 rounded bg-[#f57224] px-2 py-0.5 text-[11px] font-bold text-white shadow-xs"
+              >
+                -15%
+              </span>
+            } @else {
+              <span
+                class="absolute top-2.5 right-2.5 z-10 rounded bg-slate-800/85 px-2 py-0.5 text-[10px] font-bold text-white uppercase"
+              >
+                Hết hàng
+              </span>
+            }
+
+            @if (product.categoryName) {
+              <span
+                class="absolute bottom-2.5 left-2.5 z-10 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#0f146d] shadow-xs"
+              >
+                {{ product.categoryName }}
+              </span>
+            }
+          </a>
+
+          <!-- Card Body -->
+          <div class="flex flex-1 flex-col justify-between p-4">
+            <div>
+              <a
+                [routerLink]="['/products', product.id]"
+                class="block"
+              >
+                <h3 class="line-clamp-2 min-h-10 text-sm font-semibold text-slate-900 group-hover:text-[#0f146d]">
+                  {{ product.name }}
+                </h3>
+              </a>
+              <p class="mt-1 line-clamp-1 text-xs text-slate-500">
+                {{ product.description || 'Sản phẩm chính hãng LazaMart' }}
+              </p>
+            </div>
+
+            <div class="mt-3">
+              <!-- Lazada Orange Price -->
+              <div class="flex items-baseline gap-2">
+                <span class="text-lg font-extrabold text-[#f57224]">
+                  {{ product.price | currency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+                <span class="text-xs text-slate-400 line-through">
+                  {{ product.price * 1.18 | currency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+              </div>
+
+              <!-- Rating + Stock -->
+              <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                <span class="flex items-center gap-0.5 text-amber-400" aria-label="Đánh giá 5 sao">
+                  ★★★★★ <span class="ml-1 text-slate-500">(4.9)</span>
+                </span>
+                <span>
+                  Kho: <strong class="text-slate-700">{{ product.stockQuantity }}</strong>
+                </span>
+              </div>
+
+              <div class="mt-3 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  [disabled]="product.status !== 'ACTIVE' || product.stockQuantity <= 0"
+                  (click)="addToCart(product)"
+                  class="flex-1 rounded-lg bg-[#f57224] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#d95b12] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                >
+                  {{ product.stockQuantity > 0 ? 'Thêm vào giỏ' : 'Hết hàng' }}
+                </button>
+
+                @if (auth.isStaffOrAdmin()) {
+                  <button
+                    type="button"
+                    (click)="openProductDialog(product)"
+                    class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Sửa
+                  </button>
+                }
+
+                @if (auth.isAdmin()) {
+                  <button
+                    type="button"
+                    (click)="deleteProduct(product)"
+                    class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
+                  >
+                    Xóa
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (pageInfo() && pageInfo()!.totalPages > 1) {
+      <nav
+        aria-label="Phân trang sản phẩm"
+        class="mt-6 flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-xs ring-1 ring-slate-200/70"
+      >
+        <p class="text-sm text-slate-600">
+          Trang <strong>{{ pageInfo()!.currentPage }}</strong> /
+          <strong>{{ pageInfo()!.totalPages }}</strong>
+        </p>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            [disabled]="pageInfo()!.currentPage <= 1"
+            (click)="loadProducts(pageInfo()!.currentPage - 1)"
+            class="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          >
+            Trước
+          </button>
+          <button
+            type="button"
+            [disabled]="pageInfo()!.currentPage >= pageInfo()!.totalPages"
+            (click)="loadProducts(pageInfo()!.currentPage + 1)"
+            class="rounded-lg bg-[#0f146d] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[#19208c] disabled:opacity-40"
+          >
+            Sau
+          </button>
+        </div>
+      </nav>
+    }
+  }
+</main>
+
+<!-- Native Modal Dialog: Create / Edit Product -->
+<dialog
+  #productDialog
+  closedby="any"
+  aria-labelledby="product-dialog-title"
+  class="m-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <form (ngSubmit)="saveProduct()" class="p-6">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+      <h1 id="product-dialog-title" class="text-lg font-bold text-[#0f146d]">
+        {{ editingProduct() ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm mới' }}
+      </h1>
+      <button
+        type="button"
+        (click)="closeProductDialog()"
+        aria-label="Đóng"
+        class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="mt-5 space-y-4">
+      @if (!editingProduct()) {
+        <div>
+          <label for="prod-sku" class="block text-sm font-medium text-slate-700">Mã SKU</label>
+          <input
+            id="prod-sku"
+            name="sku"
+            type="text"
+            required
+            [(ngModel)]="formSku"
+            placeholder="SP-001"
+            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+          />
+        </div>
+      }
+
+      <div>
+        <label for="prod-name" class="block text-sm font-medium text-slate-700">
+          Tên sản phẩm
+        </label>
+        <input
+          id="prod-name"
+          name="name"
+          type="text"
+          required
+          [(ngModel)]="formName"
+          placeholder="Bàn phím cơ không dây..."
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="prod-category" class="block text-sm font-medium text-slate-700">
+          Danh mục
+        </label>
+        <select
+          id="prod-category"
+          name="categoryId"
+          [(ngModel)]="formCategoryId"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        >
+          <option value="">Chưa phân loại</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="prod-desc" class="block text-sm font-medium text-slate-700">Mô tả</label>
+        <textarea
+          id="prod-desc"
+          name="description"
+          rows="2"
+          [(ngModel)]="formDescription"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="prod-thumb" class="block text-sm font-medium text-slate-700">
+          URL ảnh thumbnail
+        </label>
+        <input
+          id="prod-thumb"
+          name="thumbnail"
+          type="url"
+          [(ngModel)]="formThumbnail"
+          placeholder="https://images.unsplash.com/..."
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="prod-price" class="block text-sm font-medium text-slate-700">
+            Giá bán (USD)
+          </label>
+          <input
+            id="prod-price"
+            name="price"
+            type="number"
+            step="0.01"
+            min="0.01"
+            required
+            [(ngModel)]="formPrice"
+            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="prod-stock" class="block text-sm font-medium text-slate-700">
+            Tồn kho
+          </label>
+          <input
+            id="prod-stock"
+            name="stockQuantity"
+            type="number"
+            min="0"
+            required
+            [(ngModel)]="formStock"
+            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      @if (editingProduct()) {
+        <div>
+          <label for="prod-status" class="block text-sm font-medium text-slate-700">
+            Trạng thái
+          </label>
+          <select
+            id="prod-status"
+            name="status"
+            [(ngModel)]="formStatus"
+            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+          >
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+        </div>
+      }
+    </div>
+
+    <div class="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <button
+        type="button"
+        (click)="closeProductDialog()"
+        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        [disabled]="saving()"
+        class="rounded-lg bg-[#f57224] px-5 py-2 text-sm font-bold text-white hover:bg-[#d95b12] disabled:opacity-50"
+      >
+        {{ saving() ? 'Đang lưu...' : 'Lưu sản phẩm' }}
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Native Modal Dialog: Create Category -->
+<dialog
+  #categoryDialog
+  closedby="any"
+  aria-labelledby="category-dialog-title"
+  class="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <form (ngSubmit)="saveCategory()" class="p-6">
+    <h1 id="category-dialog-title" class="text-lg font-bold text-[#0f146d]">
+      Thêm danh mục mới
+    </h1>
+    <div class="mt-4 space-y-4">
+      <div>
+        <label for="cat-name" class="block text-sm font-medium text-slate-700">
+          Tên danh mục
+        </label>
+        <input
+          id="cat-name"
+          name="catName"
+          type="text"
+          required
+          [(ngModel)]="catName"
+          placeholder="Điện tử & Công nghệ"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+      <div>
+        <label for="cat-desc" class="block text-sm font-medium text-slate-700">Mô tả</label>
+        <input
+          id="cat-desc"
+          name="catDesc"
+          type="text"
+          [(ngModel)]="catDesc"
+          placeholder="Laptop, bàn phím, phụ kiện..."
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        (click)="categoryDialog.close()"
+        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        class="rounded-lg bg-[#f57224] px-5 py-2 text-sm font-bold text-white hover:bg-[#d95b12]"
+      >
+        Tạo danh mục
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Native Modal Dialog: Cart Checkout -->
+<dialog
+  #cartDialog
+  closedby="any"
+  aria-labelledby="cart-dialog-title"
+  class="m-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+>
+  <div class="p-6">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+      <h1 id="cart-dialog-title" class="text-lg font-bold text-[#0f146d]">
+        Giỏ hàng của bạn ({{ cart.totalCount() }})
+      </h1>
+      <button
+        type="button"
+        (click)="closeCartDialog()"
+        aria-label="Đóng giỏ hàng"
+        class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      >
+        ✕
+      </button>
+    </div>
+
+    @if (cart.items().length === 0) {
+      <p class="py-8 text-center text-sm text-slate-500">Giỏ hàng đang trống.</p>
+    } @else {
+      <ul class="divide-y divide-slate-100 py-2">
+        @for (item of cart.items(); track item.product.id) {
+          <li class="flex items-center justify-between gap-4 py-3">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-slate-900">
+                {{ item.product.name }}
+              </p>
+              <p class="text-xs font-semibold text-[#f57224]">
+                {{ item.product.price | currency: 'USD' }}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="cart.updateQuantity(item.product.id, item.quantity - 1)"
+                class="h-7 w-7 rounded border border-slate-300 text-sm font-bold hover:bg-slate-50"
+              >
+                -
+              </button>
+              <span class="w-6 text-center text-sm font-semibold">{{ item.quantity }}</span>
+              <button
+                type="button"
+                (click)="cart.updateQuantity(item.product.id, item.quantity + 1)"
+                class="h-7 w-7 rounded border border-slate-300 text-sm font-bold hover:bg-slate-50"
+              >
+                +
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="mt-4">
+        <label for="order-note" class="block text-sm font-medium text-slate-700">
+          Ghi chú giao hàng (tùy chọn)
+        </label>
+        <input
+          id="order-note"
+          type="text"
+          [(ngModel)]="orderNote"
+          placeholder="Giao giờ hành chính..."
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#f57224] focus:outline-none"
+        />
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div class="mt-4">
+        <span class="block text-sm font-medium text-slate-700">Phương thức thanh toán</span>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          @for (method of paymentMethods; track method.value) {
+            <button
+              type="button"
+              (click)="selectedPaymentMethod.set(method.value)"
+              class="flex flex-col items-start rounded-lg border px-3 py-2 text-left transition"
+              [class.border-[#f57224]]="selectedPaymentMethod() === method.value"
+              [class.bg-orange-50/50]="selectedPaymentMethod() === method.value"
+              [class.border-slate-200]="selectedPaymentMethod() !== method.value"
+              [class.hover:bg-slate-50]="selectedPaymentMethod() !== method.value"
+            >
+              <span class="text-xs font-bold text-[#0f146d]">{{ method.label }}</span>
+              <span class="text-[11px] text-slate-500">{{ method.hint }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+        <span class="text-sm font-medium text-slate-600">Tổng thanh toán</span>
+        <span class="text-xl font-extrabold text-[#f57224]">
+          {{ cart.totalAmount() | currency: 'USD' }}
+        </span>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="closeCartDialog()"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Mua tiếp
+        </button>
+        <button
+          type="button"
+          [disabled]="placingOrder()"
+          (click)="checkout()"
+          class="rounded-lg bg-[#f57224] px-5 py-2 text-sm font-bold text-white uppercase hover:bg-[#d95b12] disabled:opacity-50"
+        >
+          {{ placingOrder() ? 'Đang đặt...' : 'Đặt hàng ngay' }}
+        </button>
+      </div>
+    }
+  </div>
+</dialog>

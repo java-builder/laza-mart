@@ -1,0 +1,45 @@
+<main class="mx-auto flex min-h-[calc(100vh-14rem)] max-w-xl items-center justify-center px-4 py-12">
+  <div class="w-full rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200/80">
+    @if (isSuccess()) {
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+        <svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+        </svg>
+      </div>
+      <h1 class="mt-5 text-2xl font-extrabold text-[#0f146d]">Thanh toán hoàn tất!</h1>
+      <p class="mt-2 text-sm text-slate-600">
+        Cổng thanh toán <strong class="text-[#0f146d]">{{ gateway() }}</strong> đã xử lý giao dịch của bạn.
+      </p>
+      @if (transactionRef()) {
+        <p class="mt-3 inline-block rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-xs text-slate-700">
+          Mã giao dịch: {{ transactionRef() }}
+        </p>
+      }
+    } @else {
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+        <svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </div>
+      <h1 class="mt-5 text-2xl font-extrabold text-slate-900">Thanh toán chưa hoàn tất</h1>
+      <p class="mt-2 text-sm text-slate-600">
+        Giao dịch qua <strong>{{ gateway() }}</strong> đã bị hủy hoặc không thành công. Bạn có thể thanh toán lại trong mục Đơn mua.
+      </p>
+    }
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        routerLink="/orders"
+        class="rounded-lg bg-[#f57224] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#d95b12]"
+      >
+        Xem đơn mua của tôi
+      </a>
+      <a
+        routerLink="/products"
+        class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+      >
+        Tiếp tục mua sắm
+      </a>
+    </div>
+  </div>
+</main>
